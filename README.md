@@ -2,6 +2,19 @@
 
 **Tanner Smits | SEIS 631 — Data Preparation & Analysis | Choose Your Own Hypothesis Project**
 
+## Project Overview
+
+This project examines whether passing EPA (Expected Points Added) per attempt is useful not only for evaluating current NFL quarterback performance, but also for identifying quarterbacks who sustain high-level performance in the following season. EPA measures the change in a team's expected points associated with a play.
+
+**Key finding:** Higher baseline EPA was associated with better next-season passer ratings, but both groups experienced similar average declines. The permutation test (p = 0.0681) and bootstrap confidence intervals do not provide sufficient evidence to establish EPA as a reliable standalone indicator of sustained performance.
+
+### Project Files
+
+- [NFL_QB_Final_Analysis.ipynb](NFL_QB_Final_Analysis.ipynb) — final analysis, including data preparation, visualizations, statistical testing, robustness checks and the BS-Audit.
+- [NFL_QB_EDA.ipynb](NFL_QB_EDA.ipynb) — original exploratory analysis used to develop the research question.
+- `stats_player_reg_2016_2025.csv` — regular-season player statistics used in the analysis (the notebook also accepts `stats_player_reg_2016_2025(1).csv`).
+- `requirements.txt` — Python dependencies for reproducing the analysis.
+
 ## 1. Research Question
 
 Among high-performing NFL quarterbacks, how does passing EPA per attempt relate to passer rating within a season, and is it an indicator of sustained high-level performance in subsequent seasons?
@@ -24,7 +37,8 @@ The data comes from [NFLverse](https://github.com/nflverse) and contains regular
 | Data preparation step | Observations |
 |---|---:|
 | Original dataset (148 columns) | 19,531 player-seasons |
-| Quarterback seasons with 300 or more attempts | 289 |
+| Quarterback seasons before attempt filtering | 773 |
+| Quarterback seasons with 300 or more attempts | 289 (82 unique QBs) |
 | High-performing or elite seasons (2016–2025) | 77 |
 | First observed high-performing season per QB (2016–2024) | 31 unique QBs |
 | Qualified in immediately following season | 28 unique QBs |
@@ -41,7 +55,7 @@ Performance groups are defined relative to qualifying quarterbacks within each s
 | High-performing | 75th to below 90th |
 | Elite | 90th and above |
 
-For the future-performance analysis, I selected the first observed season at or above the 75th percentile for each quarterback from 2016 through 2024, then matched each player by ID to the immediately following season. I assigned baseline EPA groups using the median EPA per attempt across all 31 baseline quarterbacks (approximately 0.187), before excluding players who did not qualify again. The final analysis has 15 Higher EPA and 13 Lower EPA quarterbacks. Three players did not reach 300 follow-up attempts: Aaron Rodgers, Sam Bradford and Jimmy Garoppolo. The primary analysis uses one record per quarterback to avoid counting multiple seasons from the same player as independent observations.
+For the future-performance analysis, I selected the first observed season at or above the 75th percentile for each quarterback from 2016 through 2024, then matched each player by ID to the immediately following season. I assigned baseline EPA groups using the median EPA per attempt across all 31 baseline quarterbacks (approximately 0.187). Quarterbacks at or above the median were assigned to the Higher EPA group (16), and those below the median were assigned to the Lower EPA group (15), before excluding players who did not qualify again. The final analysis has 15 Higher EPA and 13 Lower EPA quarterbacks. Three players did not reach 300 follow-up attempts: Aaron Rodgers, Sam Bradford and Jimmy Garoppolo. The primary analysis uses one record per quarterback to avoid counting multiple seasons from the same player as independent observations.
 
 ## 4. Methods
 
@@ -105,7 +119,19 @@ The observed difference favors the Higher EPA group, but there is insufficient e
 
 Removing one quarterback at a time produced mean differences ranging from +3.99 to +6.08 points. The observed advantage was not driven entirely by one player. When all 31 baseline quarterbacks are included in the denominator, 7/16 (43.8%) of Higher EPA and 2/15 (13.3%) of Lower EPA quarterbacks both qualified and maintained high-level performance. This alternative definition includes availability as well as performance.
 
-The [final analysis notebook](NFL_QB_Final_Analysis.ipynb) contains scatterplots, group comparisons, the permutation distribution, bootstrap distributions, and confidence interval visualizations.
+### Visualizations
+
+The [final analysis notebook](NFL_QB_Final_Analysis.ipynb) includes visualizations throughout the research process, with brief explanations of what each figure shows and why it matters.
+
+| Analysis stage | Visualizations |
+|---|---|
+| Data preparation | Dataset filtering diagram, qualifying QB seasons by year and performance classifications |
+| Sample selection | Baseline seasons, median EPA split, final sample selection diagram and EPA group representation by year |
+| Exploratory analysis | Same-season and next-season scatterplots, passer rating and rating change boxplots, and performance retention |
+| Statistical inference | Permutation null distribution, bootstrap distributions and confidence interval comparisons |
+| Results and robustness | Baseline-to-follow-up passer rating, comparison of baseline metrics, leave-one-out sensitivity and performance retention under two eligibility definitions |
+
+Blue represents the Higher EPA group, orange represents the Lower EPA group, and gray is used for neutral comparisons. This consistent styling helps connect the figures across the notebook.
 
 ## 6. Uncertainty Estimation
 
@@ -149,7 +175,7 @@ Overall, passing EPA per attempt had a strong positive same-season relationship 
 
 1. Clone or download this repository.
 2. From its root folder, install the Python dependencies: `python -m pip install -r requirements.txt`.
-3. Open `NFL_QB_Final_Analysis.ipynb` in Jupyter or VS Code with a Python kernel that has those dependencies installed. Keep the CSV in the same folder as the notebook.
+3. Open `NFL_QB_Final_Analysis.ipynb` in Jupyter or VS Code with a Python kernel that has those dependencies installed. Keep `stats_player_reg_2016_2025.csv` (or `stats_player_reg_2016_2025(1).csv`) in the same folder as the notebook.
 4. Restart the kernel, clear existing outputs, then run all cells from top to bottom. The fixed random seeds make the resampling reproducible for the same data and software versions.
 
-The original exploration is preserved in [NFL_QB_EDA.ipynb](NFL_QB_EDA.ipynb). The final notebook is the main analysis for this project.
+The final notebook contains the complete analysis, with markdown explanations and interpretations accompanying the calculations and visualizations. The original exploration is preserved separately.
